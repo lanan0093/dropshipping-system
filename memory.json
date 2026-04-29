@@ -1,0 +1,78 @@
+{
+  "project": "跨境Dropshipping电商系统",
+  "version": "1.0.0",
+  "lastUpdated": "2026-04-23",
+  "architecture": {
+    "frontend": {
+      "framework": "React 18 + TypeScript",
+      "styling": "TailwindCSS + 工业物流风格",
+      "state": "Zustand",
+      "components": "自定义组件库"
+    },
+    "backend": {
+      "crawler": "Python + FastAPI + Playwright",
+      "api": "Node.js + Prisma + PostgreSQL",
+      "services": ["1688爬虫", "图片代理", "订单同步"]
+    }
+  },
+  "features": {
+    "completed": [
+      "智能定价系统 (PricingEngine)",
+      "自动翻译服务 (TranslationService)",
+      "Toast通知系统",
+      "多店铺动态切换",
+      "新手引导流程 (Onboarding)",
+      "数据报表与分析",
+      "订单利润实时计算",
+      "1688商品采集 (Playwright)",
+      "图片下载/压缩/上传服务",
+      "工业物流风格UI (警告橙 #FF6B35)",
+      "后端API: 翻译服务 (/api/translate)",
+      "后端API: 图片代理与上传 (/api/images)",
+      "后端API: 数据分析与报表 (/api/analytics)",
+      "后端API: 订单同步服务 (/api/sync)",
+      "后端API: 爬虫代理 (/api/crawler)",
+      "后端API: Express + Prisma + TypeScript",
+      "前端API配置集中管理 (config/api.ts)",
+      "Docker Compose 部署配置",
+      "环境变量模板 (.env.example)",
+      "完整部署文档 (DEPLOY.md)",
+      "简化版商家工作台 (SimpleWorkspace) - 三步完成采集发布",
+      "Sprint 1: 开店通 - 营业执照申请指引与材料生成",
+      "Sprint 2: 货无忧 - 智能采购单与物流跟踪",
+      "Sprint 3: 智客服 - 消息聚合与快捷回复",
+      "Sprint 4: TikTok Shop API 对接 - OAuth授权、商品发布、订单同步、消息接入"
+    ],
+    "pending": [
+      "TikTok Shop API 集成",
+      "真实订单同步 (WebSocket)",
+      "自动化采购流程",
+      "S3/云存储集成"
+    ]
+  },
+  "keyPaths": {
+    "frontend": "/root/gg/frontend/src",
+    "crawler": "/root/gg/crawler",
+    "api": "/root/gg/api"
+  },
+  "designSystem": {
+    "colors": {
+      "primary": "#FF6B35 (警告橙)",
+      "dark": "#0D1117 (炭黑)",
+      "success": "#22C55E",
+      "warning": "#A855F7",
+      "danger": "#EF4444"
+    },
+    "fonts": {
+      "display": "Bebas Neue",
+      "mono": "JetBrains Mono",
+      "body": "Inter"
+    }
+  },
+  "notes": [
+    "图片代理服务解决 CORS 问题",
+    "模拟翻译用于开发环境 (mockDict)",
+    "订单自动同步每30秒一次",
+    "智能定价包含汇率、运费、平台费计算"
+  ]
+}

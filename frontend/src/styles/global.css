@@ -1,0 +1,230 @@
+/* 工业物流专业风 - 全局样式 */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap');
+
+:root {
+  /* 主色 - 深炭黑（仓库夜空） */
+  --ink: #0D1117;
+  --ink-light: #161B22;
+  --ink-lighter: #21262D;
+
+  /* 强调色 - 警示橙（叉车安全色） */
+  --hazard: #FF6B35;
+  --hazard-dark: #E55A2B;
+  --hazard-light: #FF8555;
+
+  /* 辅助色 - 仓储蓝（货架标识） */
+  --rack: #3B82F6;
+  --rack-light: #60A5FA;
+
+  /* 功能色 - 物流绿（通行/成功） */
+  --go: #22C55E;
+  --go-light: #4ADE80;
+
+  /* 警示色 - 暂停红（叉车红灯） */
+  --stop: #EF4444;
+  --stop-light: #F87171;
+
+  /* 中性色 */
+  --cardboard: #92400E;
+  --concrete: #78716C;
+  --steel: #57534E;
+  --dust: #A8A29E;
+
+  /* 背景色 */
+  --floor: #FAFAF9;
+  --floor-dark: #F5F5F4;
+  --marking: #E7E5E4;
+
+  /* 文字色 */
+  --text-primary: #1C1917;
+  --text-secondary: #57534E;
+  --text-tertiary: #78716C;
+  --text-inverse: #FAFAF9;
+
+  /* 字体 */
+  --font-display: 'Bebas Neue', sans-serif;
+  --font-body: 'JetBrains Mono', 'SF Mono', monospace;
+  --font-chinese: 'Noto Sans SC', -apple-system, sans-serif;
+
+  /* 间距 */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+
+  /* 阴影 */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  --shadow-glow: 0 0 20px rgba(255, 107, 53, 0.3);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 14px;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--floor);
+  color: var(--text-primary);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 中文字体回退 */
+:lang(zh),
+:lang(zh-CN) {
+  font-family: var(--font-chinese);
+}
+
+/* 标题字体 */
+h1, h2, h3 {
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+h4, h5, h6 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* 滚动条样式 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--marking);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--steel);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--concrete);
+}
+
+/* 选中文字样式 */
+::selection {
+  background: var(--hazard);
+  color: white;
+}
+
+/* 动画 */
+@keyframes scan {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes shrink {
+  from { width: 100%; }
+  to { width: 0%; }
+}
+
+.animate-slideIn {
+  animation: slideIn 0.3s ease-out;
+}
+
+.animate-shrink {
+  animation: shrink linear forwards;
+}
+
+@keyframes conveyor {
+  from { background-position: 0 0; }
+  to { background-position: 40px 0; }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* 条码装饰 */
+.barcode-stripe {
+  height: 40px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ink) 0px,
+    var(--ink) 2px,
+    transparent 2px,
+    transparent 4px,
+    var(--ink) 4px,
+    var(--ink) 8px,
+    transparent 8px,
+    transparent 10px,
+    var(--ink) 10px,
+    var(--ink) 12px
+  );
+  opacity: 0.1;
+}
+
+/* 警示条纹 */
+.hazard-stripe {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--hazard),
+    var(--hazard) 10px,
+    var(--hazard-dark) 10px,
+    var(--hazard-dark) 20px
+  );
+}
+
+/* 传送带动画背景 */
+.conveyor-bg {
+  background: repeating-linear-gradient(
+    90deg,
+    transparent,
+    transparent 20px,
+    rgba(255, 107, 53, 0.1) 20px,
+    rgba(255, 107, 53, 0.1) 22px
+  );
+  animation: conveyor 2s linear infinite;
+}

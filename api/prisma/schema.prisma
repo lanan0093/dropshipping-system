@@ -1,0 +1,292 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String     @id @default(uuid())
+  email     String     @unique
+  password  String
+  phone     String?    @unique
+  name      String?
+  status    UserStatus @default(ACTIVE)
+  createdAt DateTime   @default(now()) @map("created_at")
+  updatedAt DateTime   @updatedAt @map("updated_at")
+
+  shops Shop[]
+  businessApplications BusinessApplication[]
+
+  @@map("users")
+}
+
+model Shop {
+  id                String     @id @default(uuid())
+  userId            String     @map("user_id")
+  name              String
+  platform          Platform
+  platformShopId    String?    @map("platform_shop_id")
+  accessToken       String?    @map("access_token")
+  refreshToken      String?    @map("refresh_token")
+  tokenExpiresAt    DateTime?  @map("token_expires_at")
+  status            ShopStatus @default(ACTIVE)
+  createdAt         DateTime   @default(now()) @map("created_at")
+  updatedAt         DateTime   @updatedAt @map("updated_at")
+
+  user     User      @relation(fields: [userId], references: [id])
+  products Product[]
+  orders   Order[]
+  purchaseOrders PurchaseOrder[]
+  conversations Conversation[]
+  quickReplies QuickReply[]
+
+  @@map("shops")
+}
+
+model Product {
+  id               String          @id @default(uuid())
+  shopId           String          @map("shop_id")
+  sourceUrl        String          @map("source_url")
+  sourcePlatform   SourcePlatform  @map("source_platform")
+  platformProductId String?        @map("platform_product_id")
+  title            String
+  titleEn          String?         @map("title_en")
+  description      String?
+  descriptionEn    String?         @map("description_en")
+  images           String[]
+  costPrice        Decimal         @map("cost_price") @db.Decimal(10, 2)
+  salePrice        Decimal         @map("sale_price") @db.Decimal(10, 2)
+  currency         String          @default("USD")
+  status           ProductStatus   @default(DRAFT)
+  createdAt        DateTime        @default(now()) @map("created_at")
+  updatedAt        DateTime        @updatedAt @map("updated_at")
+
+  shop     Shop      @relation(fields: [shopId], references: [id])
+  variants Variant[]
+  orders   Order[]
+
+  @@map("products")
+}
+
+model Variant {
+  id        String  @id @default(uuid())
+  productId String  @map("product_id")
+  name      String
+  nameEn    String? @map("name_en")
+  sku       String?
+  costPrice Decimal @map("cost_price") @db.Decimal(10, 2)
+  salePrice Decimal @map("sale_price") @db.Decimal(10, 2)
+  stock     Int     @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  orders  Order[]
+
+  @@map("variants")
+}
+
+model Order {
+  id                String      @id @default(uuid())
+  shopId            String      @map("shop_id")
+  platformOrderId   String      @map("platform_order_id")
+  productId         String      @map("product_id")
+  variantId         String?     @map("variant_id")
+  quantity          Int
+  totalAmount       Decimal     @map("total_amount") @db.Decimal(10, 2)
+  currency          String
+  costPrice         Decimal     @map("cost_price") @db.Decimal(10, 2)
+  profit            Decimal     @db.Decimal(10, 2)
+  status            OrderStatus @default(PENDING)
+  customerName      String?     @map("customer_name")
+  customerEmail     String?     @map("customer_email")
+  shippingAddress   Json?       @map("shipping_address")
+  trackingNumber    String?     @map("tracking_number")
+  trackingCarrier   String?     @map("tracking_carrier")
+  purchaseOrderId   String?     @map("purchase_order_id")
+  purchaseUrl       String?     @map("purchase_url")
+  purchaseStatus    String?     @map("purchase_status") @default("pending")
+  createdAt         DateTime    @default(now()) @map("created_at")
+  updatedAt         DateTime    @updatedAt @map("updated_at")
+
+  shop    Shop     @relation(fields: [shopId], references: [id])
+  product Product  @relation(fields: [productId], references: [id])
+  variant Variant? @relation(fields: [variantId], references: [id])
+
+  @@map("orders")
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum Platform {
+  TIKTOK
+  SHOPEE
+  LAZADA
+}
+
+enum ShopStatus {
+  ACTIVE
+  INACTIVE
+  PENDING
+}
+
+enum SourcePlatform {
+  ALIBABA1688
+  TAOBAO
+  PINDUODUO
+}
+
+enum ProductStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PURCHASED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum BusinessType {
+  INDIVIDUAL
+  ENTERPRISE
+}
+
+enum BusinessStatus {
+  DRAFT
+  PREPARING
+  SUBMITTED
+  APPROVED
+  REJECTED
+  RECEIVED
+}
+
+model BusinessApplication {
+  id          String   @id @default(uuid())
+  userId      String   @map("user_id")
+  type        BusinessType
+  region      String
+  category    String
+  materials   Json?    // 生成的材料文件信息
+  status      BusinessStatus @default(DRAFT)
+  progress    Json     // { materials: bool, submitted: bool, approved: bool, received: bool }
+  notes       String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user        User     @relation(fields: [userId], references: [id])
+
+  @@map("business_applications")
+}
+
+// Sprint 2: 货无忧 - 采购订单
+model PurchaseOrder {
+  id                String              @id @default(uuid())
+  shopId            String              @map("shop_id")
+  orderIds          String[]            // 关联的TikTok订单ID列表
+  supplierName      String              // 供应商名称
+  supplierUrl       String?             // 供应商链接
+  status            PurchaseStatus      @default(DRAFT)
+  items             Json                // 采购商品列表 [{productId, variantId, quantity, costPrice}]
+  totalCost         Decimal             @map("total_cost") @db.Decimal(10, 2)
+  currency          String              @default("CNY")
+  trackingNumber    String?             @map("tracking_number")
+  trackingCarrier   String?             @map("tracking_carrier")
+  logisticsData     Json?               // 物流节点数据
+  platformOrderId   String?             @map("platform_order_id") // 1688订单号
+  platformOrderUrl  String?             @map("platform_order_url") // 1688订单链接
+  notes             String?
+  createdAt         DateTime            @default(now()) @map("created_at")
+  updatedAt         DateTime            @updatedAt @map("updated_at")
+
+  shop              Shop                @relation(fields: [shopId], references: [id])
+
+  @@map("purchase_orders")
+}
+
+enum PurchaseStatus {
+  DRAFT       // 草稿/待采购
+  PURCHASING  // 采购中
+  PURCHASED   // 已采购
+  SHIPPED     // 已发货
+  DELIVERED   // 已送达
+  CANCELLED   // 已取消
+}
+
+// Sprint 3: 智客服 - 会话和消息
+model Conversation {
+  id                String          @id @default(uuid())
+  shopId            String          @map("shop_id")
+  platform          String          // TIKTOK / SHOPIFY / etc
+  platformConvId    String          @map("platform_conv_id") // 平台会话ID
+  buyerId           String          @map("buyer_id")
+  buyerName         String          @map("buyer_name")
+  buyerAvatar       String?         @map("buyer_avatar")
+  orderId           String?         @map("order_id") // 关联的订单
+  status            ConvStatus      @default(ACTIVE)
+  unreadCount       Int             @default(0) @map("unread_count")
+  lastMessageAt     DateTime?       @map("last_message_at")
+  createdAt         DateTime        @default(now()) @map("created_at")
+  updatedAt         DateTime        @updatedAt @map("updated_at")
+
+  shop              Shop            @relation(fields: [shopId], references: [id])
+  messages          Message[]
+
+  @@map("conversations")
+}
+
+model Message {
+  id                String          @id @default(uuid())
+  conversationId    String          @map("conversation_id")
+  content           String
+  senderType        SenderType      @map("sender_type") // BUYER / SELLER / AI / SYSTEM
+  aiGenerated       Boolean         @default(false) @map("ai_generated")
+  aiConfidence      Float?          @map("ai_confidence")
+  attachments       Json?           // 附件列表
+  createdAt         DateTime        @default(now()) @map("created_at")
+
+  conversation      Conversation    @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@map("messages")
+}
+
+model QuickReply {
+  id                String          @id @default(uuid())
+  shopId            String          @map("shop_id")
+  title             String          // 模板标题
+  content           String          // 模板内容
+  category          String          // 分类：尺码/物流/售后/议价等
+  shortcut          String?         // 快捷指令，如 /size
+  usageCount        Int             @default(0) @map("usage_count")
+  createdAt         DateTime        @default(now()) @map("created_at")
+  updatedAt         DateTime        @updatedAt @map("updated_at")
+
+  shop              Shop            @relation(fields: [shopId], references: [id])
+
+  @@map("quick_replies")
+}
+
+enum ConvStatus {
+  ACTIVE      // 进行中
+  CLOSED      // 已关闭
+  PENDING     // 待处理
+  SPAM        // 垃圾信息
+}
+
+enum SenderType {
+  BUYER       // 买家
+  SELLER      // 卖家
+  AI          // AI助手
+  SYSTEM      // 系统消息
+}

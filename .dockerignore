@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.git/
+.env
+*.md
+uploads/
+__pycache__/
+*.pyc
+.cache/

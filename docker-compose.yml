@@ -1,0 +1,98 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: dropship_postgres
+    environment:
+      POSTGRES_USER: dropship
+      POSTGRES_PASSWORD: dropship_password
+      POSTGRES_DB: dropship_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dropship"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: dropship_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # API Service (Node.js)
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: dropship_api
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgresql://dropship:dropship_password@postgres:5432/dropship_db?schema=public
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: your-super-secret-jwt-key-change-in-production
+      CRAWLER_URL: http://crawler:8000
+      UPLOAD_DIR: /app/uploads
+    volumes:
+      - api_uploads:/app/uploads
+    ports:
+      - "4000:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      crawler:
+        condition: service_started
+    restart: unless-stopped
+
+  # Crawler Service (Python)
+  crawler:
+    build:
+      context: ./crawler
+      dockerfile: Dockerfile
+    container_name: dropship_crawler
+    environment:
+      PYTHONUNBUFFERED: 1
+    volumes:
+      - crawler_data:/app/data
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+
+  # Frontend (Nginx)
+  frontend:
+    image: nginx:alpine
+    container_name: dropship_frontend
+    volumes:
+      - ./frontend/dist:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "80:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
+  api_uploads:
+  crawler_data:
